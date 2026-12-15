@@ -143,7 +143,7 @@ export const sitemap = asyncHandler(async (_req, res) => {
   const urls = [
     { loc: `${site()}/`, mod: new Date() },
     { loc: `${site()}/shop`, mod: new Date() },
-    ...products.map((p) => ({ loc: `${site()}/product/${p.slug}`, mod: p.updatedAt })),
+    ...products.filter((p) => typeof p.slug === 'string' && p.slug.trim()).map((p) => ({ loc: `${site()}/product/${p.slug.trim()}`, mod: p.updatedAt })),
   ];
   res.type('application/xml').send(
     `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls

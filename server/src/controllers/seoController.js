@@ -13,7 +13,15 @@ const publicProductFilter = async () => {
   const legacyIds = await Category.find({ slug: { $in: LEGACY_CATEGORY_SLUGS } }).distinct('_id');
   return { isActive: true, ...(legacyIds.length ? { category: { $nin: legacyIds } } : {}) };
 };
-const site = () => (process.env.SITE_URL || 'https://esr-choco-bd.onrender.com').replace(/\/$/, '');
+const site = () => {
+  const configured = process.env.SITE_URL?.trim();
+  const isLocal = configured && /^(https?:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?/i.test(configured);
+  const base = configured && !isLocal
+    ? configured
+    : 'https://esr-choco-bd.onrender.com';
+
+  return base.replace(/\/$/, '');
+};
 const abs = (u) => (!u ? '' : /^https?:/.test(u) ? u : `${site()}${u.startsWith('/') ? '' : '/'}${u}`);
 
 export const hasClientBuild = () => fs.existsSync(path.join(DIST, 'index.html'));

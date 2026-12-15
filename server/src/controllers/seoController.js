@@ -15,10 +15,11 @@ const publicProductFilter = async () => {
 };
 const site = () => {
   const configured = process.env.SITE_URL?.trim();
-  const isLocal = configured && /^(https?:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?/i.test(configured);
-  const base = configured && !isLocal
-    ? configured
-    : 'https://esr-choco-bd.onrender.com';
+  const isLocal = configured && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configured);
+
+  const base = isLocal
+    ? (process.env.RENDER_EXTERNAL_URL || 'https://esr-choco-bd.onrender.com')
+    : (configured || process.env.RENDER_EXTERNAL_URL || 'https://esr-choco-bd.onrender.com');
 
   return base.replace(/\/$/, '');
 };

@@ -13,7 +13,7 @@ const publicProductFilter = async () => {
   const legacyIds = await Category.find({ slug: { $in: LEGACY_CATEGORY_SLUGS } }).distinct('_id');
   return { isActive: true, ...(legacyIds.length ? { category: { $nin: legacyIds } } : {}) };
 };
-const site = () => (process.env.SITE_URL || 'http://localhost:5173').replace(/\/$/, '');
+const site = () => (process.env.SITE_URL || 'https://esr-choco-bd.onrender.com').replace(/\/$/, '');
 const abs = (u) => (!u ? '' : /^https?:/.test(u) ? u : `${site()}${u.startsWith('/') ? '' : '/'}${u}`);
 
 export const hasClientBuild = () => fs.existsSync(path.join(DIST, 'index.html'));
@@ -59,11 +59,64 @@ export const spaPage = asyncHandler(async (req, res, next) => {
   const s = await getSettings();
   let data = { title: s.seo.title, description: s.seo.description, image: abs(s.seo.ogImage), url: site() + req.path };
   const m = req.path.match(/^\/product\/([^/]+)$/);
+  let product = null;
+
   if (m) {
-    const p = await Product.findOne({ slug: m[1], ...(await publicProductFilter()) });
-    if (p) data = productMetaData(p, s);
+    product = await Product.findOne({
+      slug: m[1],
+      ...(await publicProductFilter())
+    });
+
+    if (product) data = productMetaData(product, s);
   }
-  res.set('Content-Type', 'text/html').send(withMeta(html, metaTags(data)));
+
+  let page = withMeta(html, metaTags(data));
+
+  if (product) {
+    const availability =
+      product.availability === 'preorder'
+        ? 'https://schema.org/PreOrder'
+        : product.purchasable
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/OutOfStock';
+
+    const schema = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.name,
+      description: product.shortDescription || product.description || '',
+      image: (product.images || []).map(abs).filter(Boolean),
+      sku: product.sku || undefined,
+      brand: product.brand
+        ? { '@type': 'Brand', name: product.brand }
+        : undefined,
+      offers: {
+        '@type': 'Offer',
+        url: `${site()}/product/${product.slug}`,
+        priceCurrency: 'BDT',
+        price: Number(product.price).toFixed(2),
+        availability,
+        itemCondition: 'https://schema.org/NewCondition'
+      },
+      ...(product.ratingCount > 0 && product.ratingAvg > 0
+        ? {
+            aggregateRating: {
+              '@type': 'AggregateRating',
+              ratingValue: product.ratingAvg,
+              reviewCount: product.ratingCount
+            }
+          }
+        : {})
+    };
+
+    const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c');
+    page = page.replace(
+      '</head>',
+      `<script type="application/ld+json">${jsonLd}</script></head>`
+    );
+  }
+
+  res.set('Content-Type', 'text/html').send(page);
 });
 
 // Dev helper & share-link: /share/product/:slug -> crawler gets OG tags, humans get redirected

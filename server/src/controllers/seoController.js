@@ -69,7 +69,7 @@ export const spaPage = asyncHandler(async (req, res, next) => {
   let data = { title: s.seo.title, description: s.seo.description, image: abs(s.seo.ogImage), url: site() + req.path };
   const m = req.path.match(/^\/product\/([^/]+)$/);
   let product = null;
-  const categoryMatch = req.path.match(/^\\/category\\/([^/]+)$/);
+  const categoryMatch = req.path.match(/^\/category\/([^/]+)$/);
   let category = null;
 
   if (categoryMatch) {

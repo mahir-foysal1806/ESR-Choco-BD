@@ -6,6 +6,7 @@ import ScrollToTop from './components/ScrollToTop.jsx';
 
 const Home = lazy(() => import('./pages/Home.jsx'));
 const Shop = lazy(() => import('./pages/Shop.jsx'));
+const CategoryLanding = lazy(() => import('./pages/CategoryLanding.jsx'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail.jsx'));
 const Cart = lazy(() => import('./pages/Cart.jsx'));
 const Checkout = lazy(() => import('./pages/Checkout.jsx'));
@@ -48,6 +49,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="shop" element={<Shop />} />
+            <Route path="category/:slug" element={<CategoryLanding />} />
             <Route path="product/:slug" element={<ProductDetail />} />
             <Route path="cart" element={<Cart />} />
             <Route path="checkout" element={<Checkout />} />

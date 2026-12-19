@@ -70,10 +70,10 @@ export const DEFAULT_SETTINGS = {
     body: 'We bring together delicious chocolates, carefully selected nuts and naturally sweet dates for everyday treats and thoughtful gifts. Every order is packed with care and delivered right to your door.',
   },
   seo: {
-    title: 'ESR Choco BD — Premium Chocolate, Coffee, Nuts & Gifts',
-    description: 'Shop premium chocolates, specialty coffee, nuts, dates and gift boxes online in Bangladesh. Secure ordering and delivery across Bangladesh.',
+    title: 'ESR Choco BD | Chocolate Shop & Online Gifts in Bangladesh',
+    description: 'Shop chocolate online in Bangladesh at ESR Choco BD. Explore premium chocolates, chocolate gift boxes, specialty coffee and nuts with nationwide delivery.',
     ogImage: '',
-    keywords: 'chocolate online Bangladesh, coffee, premium nuts, dates, gift boxes, chocolate gifts',
+    keywords: 'ESR Choco BD, chocolate shop Bangladesh, buy chocolate online Bangladesh, chocolate gift box Bangladesh, premium chocolate price in Bangladesh, coffee and nuts online Bangladesh',
   },
 };
 

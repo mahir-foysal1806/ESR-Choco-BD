@@ -94,7 +94,7 @@ function Collections() {
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {categories.map((c, i) => (
-          <Link key={c._id} to={`/shop?category=${c.slug}`} className={`group relative min-h-36 overflow-hidden rounded-2xl border border-[#e9d9cb] bg-gradient-to-br ${CATEGORY_STYLE[i % CATEGORY_STYLE.length]} p-4 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-24px_rgba(50,27,21,.45)] sm:min-h-44 sm:p-5`}>
+          <Link key={c._id} to={["chocolates", "coffee", "premium-nuts", "gift-boxes", "premium-dates"].includes(c.slug) ? `/category/${c.slug}` : `/shop?category=${c.slug}`} className={`group relative min-h-36 overflow-hidden rounded-2xl border border-[#e9d9cb] bg-gradient-to-br ${CATEGORY_STYLE[i % CATEGORY_STYLE.length]} p-4 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-24px_rgba(50,27,21,.45)] sm:min-h-44 sm:p-5`}>
             <span className="text-4xl transition duration-300 group-hover:scale-110 sm:text-5xl">{c.icon || '🍫'}</span>
             <div className="absolute inset-x-4 bottom-4">
               <p className="font-display text-lg font-semibold text-[#321b15] sm:text-xl">{c.name}</p>

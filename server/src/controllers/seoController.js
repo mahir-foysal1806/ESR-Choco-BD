@@ -69,6 +69,23 @@ export const spaPage = asyncHandler(async (req, res, next) => {
   let data = { title: s.seo.title, description: s.seo.description, image: abs(s.seo.ogImage), url: site() + req.path };
   const m = req.path.match(/^\/product\/([^/]+)$/);
   let product = null;
+  const categoryMatch = req.path.match(/^\\/category\\/([^/]+)$/);
+  let category = null;
+
+  if (categoryMatch) {
+    category = await Category.findOne({ slug: categoryMatch[1], isActive: true });
+    if (category) {
+      const categoryCopy = {
+        chocolates: ['Chocolate', 'Buy Chocolate Online in Bangladesh', 'Shop chocolate bars, dark chocolate, milk chocolate and treats online at ESR Choco BD with delivery across Bangladesh.'],
+        coffee: ['Coffee', 'Buy Coffee Online in Bangladesh', 'Shop instant and specialty coffee online at ESR Choco BD with delivery across Bangladesh.'],
+        'premium-nuts': ['Premium Nuts', 'Buy Premium Nuts Online in Bangladesh', 'Shop almonds, cashews, pistachios and premium nuts online at ESR Choco BD.'],
+        'gift-boxes': ['Gift Boxes', 'Chocolate Gift Boxes in Bangladesh', 'Explore chocolate gift boxes and thoughtful gifts at ESR Choco BD with delivery across Bangladesh.'],
+        'premium-dates': ['Premium Dates', 'Buy Premium Dates Online in Bangladesh', 'Shop premium dates online at ESR Choco BD with delivery across Bangladesh.'],
+      };
+      const copy = categoryCopy[category.slug];
+      if (copy) data = { title: copy[1] + ' — ESR Choco BD', description: copy[2], image: abs(s.seo.ogImage), url: site() + req.path };
+    }
+  }
 
   if (m) {
     product = await Product.findOne({
@@ -139,10 +156,14 @@ export const shareProduct = asyncHandler(async (req, res) => {
 });
 
 export const sitemap = asyncHandler(async (_req, res) => {
-  const products = await Product.find(await publicProductFilter()).select('slug updatedAt').lean();
+  const [products, categories] = await Promise.all([
+    Product.find(await publicProductFilter()).select('slug updatedAt').lean(),
+    Category.find({ isActive: true, slug: { $in: ['chocolates', 'coffee', 'premium-nuts', 'gift-boxes', 'premium-dates'] } }).select('slug updatedAt').lean(),
+  ]);
   const urls = [
     { loc: `${site()}/`, mod: new Date() },
     { loc: `${site()}/shop`, mod: new Date() },
+    ...categories.map((c) => ({ loc: `${site()}/category/${c.slug}`, mod: c.updatedAt })),
     ...products.filter((p) => typeof p.slug === 'string' && p.slug.trim()).map((p) => ({ loc: `${site()}/product/${p.slug.trim()}`, mod: p.updatedAt })),
   ];
   res.type('application/xml').send(
